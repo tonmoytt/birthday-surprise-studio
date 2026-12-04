@@ -1,5 +1,9 @@
-node_modules/
 .env
-data/*.sqlite*
+.env.*
+!.env.example
+node_modules/
+data/
 uploads/*
 !uploads/.gitkeep
+.DS_Store
+.vercel
