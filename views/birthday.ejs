@@ -1,0 +1,99 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fff2f7"><title>For <%= item.recipient %> ♡</title><link rel="stylesheet" href="/style.css"></head><body class="birthday">
+<div class="sparkles"></div><main class="surprise">
+<% if(item.unlock_code){ %><section id="lock" class="surprise-card"><p class="eyebrow">A SECRET JUST FOR YOU</p><div class="gift">🎁</div><h1>Birthday Surprise<br><span>For <%= item.recipient %></span></h1><p><%= item.intro || "Someone made something special for you." %></p><input id="code" type="password" placeholder="Enter your secret code"><button class="btn full" onclick="unlock()">Unlock surprise ♡</button><p id="wrong" class="error hidden">That code doesn't match. Try again.</p></section><% } %>
+<section id="content" class="hidden">
+<div class="surprise-card" id="welcome"><div class="gift welcome-gift">🎁</div><p class="eyebrow">A LITTLE SURPRISE</p><h1>A gift, <span>just for you</span></h1><p class="lead">Make a wish, smile, and enjoy every little moment.</p><button class="btn" id="welcome-continue" onclick="startGift()">Continue</button></div>
+<div id="gift" class="surprise-card hidden"><button type="button" id="giftbox" class="gift giftbox bounce" onclick="openGiftBox()" aria-label="Open your gift">🎁</button><h2>A gift, just for you</h2><p id="gift-message" class="gift-reveal hidden"><%= item.gift_message || "Make a wish, smile, and enjoy every little moment." %></p><button class="btn hidden" id="gift-continue" onclick="showBalloons()">Continue</button><p class="hint" id="gift-hint">Your gift is ready. Tap the box to open it.</p></div>
+<div class="surprise-card hidden" id="birthday-intro"><p class="eyebrow">A LITTLE COUNTDOWN TO YOUR DAY</p><div id="countdown" class="countdown">♡</div><h1>Happy Birthday,<br><span><%= item.recipient %>!</span></h1><p><%= item.intro || "Today is all about you. Here's a little something made with love." %></p></div>
+<div id="balloons" class="surprise-card hidden"><h2>Pop all the balloons!</h2><p>Tap each balloon to pop it.</p><div class="balloon-row">
+<div class="balloon-item"><div class="balloon-message hidden" id="balloon-message-0" aria-live="polite"></div><button class="balloon" onclick="pop(this,0)" aria-label="Pop balloon 1">🎈</button></div>
+<div class="balloon-item"><div class="balloon-message hidden" id="balloon-message-1" aria-live="polite"></div><button class="balloon" onclick="pop(this,1)" aria-label="Pop balloon 2">🎈</button></div>
+<div class="balloon-item"><div class="balloon-message hidden" id="balloon-message-2" aria-live="polite"></div><button class="balloon" onclick="pop(this,2)" aria-label="Pop balloon 3">🎈</button></div>
+<div class="balloon-item"><div class="balloon-message hidden" id="balloon-message-3" aria-live="polite"></div><button class="balloon" onclick="pop(this,3)" aria-label="Pop balloon 4">🎈</button></div>
+<div class="balloon-item"><div class="balloon-message hidden" id="balloon-message-4" aria-live="polite"></div><button class="balloon" onclick="pop(this,4)" aria-label="Pop balloon 5">🎈</button></div>
+</div><p id="balloonmsg">0 / 5 popped</p><button class="btn hidden" id="cakebtn" onclick="showCake()">Make a wish</button></div>
+<div id="cake" class="surprise-card hidden"><h2>Make a wish</h2><div class="cake-scene" id="cake-scene" aria-label="Birthday cake ready to be cut">
+<div class="cake-knife" aria-hidden="true">🔪</div>
+<div class="cake-whole">
+<div class="cake-candles"><i></i><i></i><i></i></div>
+<div class="cake-top"><span>✦</span><span>♡</span><span>✦</span></div>
+<div class="cake-body"><div class="cake-cream"></div><div class="cake-cream lower"></div></div>
+<div class="cake-plate"></div>
+</div>
+<div class="cake-half cake-left"><div class="cake-half-top"></div><div class="cake-half-body"></div></div>
+<div class="cake-half cake-right"><div class="cake-half-top"></div><div class="cake-half-body"></div></div>
+</div><p>Close your eyes, make a wish, and cut your birthday cake!</p><button class="btn" id="cutcakebtn" onclick="cutCake()">Cut the cake</button><p id="wishmsg" class="hidden">May this wish find its way to you. ♡</p><button class="btn hidden" id="gallerybtn" onclick="showAfterCake()"><%= photos.length ? "See your memories" : ((item.audio || item.video) ? "Continue" : "Read your letter") %></button></div>
+<% if(photos.length){ %><section id="memories" class="surprise-card hidden"><p class="eyebrow">SOME SWEET MOMENTS</p><h2>Little pieces of happiness</h2><div class="gallery-marquee" aria-label="A slideshow of your photos"><div class="gallery-track"><% photos.forEach(p=>{ %><figure><img src="<%= p.url %>" alt="A memory"><figcaption><%= p.caption || "A sweet memory" %></figcaption></figure><% }) %><% photos.forEach(p=>{ %><figure aria-hidden="true"><img src="<%= p.url %>" alt=""><figcaption><%= p.caption || "A sweet memory" %></figcaption></figure><% }) %></div></div><button class="btn" onclick="showAfterMemories()"><%= (item.audio || item.video) ? "Continue" : "A letter for you" %></button></section><% } %>
+<% if(item.audio || item.video){ %><section id="media" class="surprise-card hidden"><p class="eyebrow">A MEMORY TO KEEP</p><h2>A little something to listen to / watch</h2><% if(item.audio){ %><audio controls src="<%= item.audio %>"></audio><% } %><% if(item.video){ %><video controls playsinline src="<%= item.video %>"></video><% } %><button class="btn" onclick="showSection('letter')">Continue</button></section><% } %>
+<section id="letter" class="surprise-card hidden"><p class="eyebrow">MY HEART</p><h2>Dear <%= item.recipient %>,</h2><p class="letter"><%= item.letter || "I hope your day is filled with warmth, laughter and all the little things that make you happy." %></p><button class="btn" onclick="showSection('final')">One last thing</button></section>
+<section id="final" class="surprise-card hidden"><div class="gift">💗</div><p class="eyebrow">ONE LAST THING</p><h1>For you,<br><span>with love.</span></h1><p><%= item.final_message || "May the year ahead bring you beautiful moments, brave dreams and reasons to smile." %></p><p class="signature">With love, <%= item.sender || "Someone special" %> ♡</p><button class="btn secondary" onclick="location.reload()">Replay surprise</button></section>
+</section></main>
+<script>
+const secret = <%- JSON.stringify(item.unlock_code || "") %>;
+function unlock(){if(document.getElementById('code')?.value===secret){document.getElementById('lock')?.classList.add('hidden');document.getElementById('content').classList.remove('hidden')}else document.getElementById('wrong')?.classList.remove('hidden')}
+if(!secret) document.getElementById('content').classList.remove('hidden');
+const dateText=<%- JSON.stringify(item.birthday || "") %>;
+const hasPhotos = <%= photos.length ? 'true' : 'false' %>;
+const hasMedia = <%= (item.audio || item.video) ? 'true' : 'false' %>;
+function tick(){const el=document.getElementById('countdown');if(!el)return;if(!dateText){el.textContent='♡';return}const d=new Date(dateText+'T00:00:00');const diff=d-new Date();if(diff<=0){el.textContent='Today is your day!';return}const days=Math.ceil(diff/86400000);el.textContent=days+' days to your special day';}
+tick();
+function startGift(){
+ const welcome=document.getElementById('welcome');
+ const button=document.getElementById('welcome-continue');
+ button.disabled=true;
+ welcome.classList.add('welcome-exit');
+ setTimeout(()=>{
+   welcome.classList.add('hidden');
+   const gift=document.getElementById('gift');
+   gift.classList.remove('hidden');
+   gift.scrollIntoView({behavior:'smooth'});
+   openGiftBox();
+ },420);
+}
+function openGiftBox(){
+ const box=document.getElementById('giftbox');
+ if(box.classList.contains('opened'))return;
+ box.classList.remove('bounce'); box.classList.add('gift-opening');
+ setTimeout(()=>{
+   box.textContent='🎉'; box.classList.remove('gift-opening'); box.classList.add('opened');
+   document.getElementById('gift-message').classList.remove('hidden');
+   document.getElementById('gift-message').classList.add('gift-reveal-active');
+   document.getElementById('gift-continue').classList.remove('hidden');
+   document.getElementById('gift-hint').classList.add('hidden');
+ },650);
+}
+function showBalloons(){document.getElementById('birthday-intro').classList.remove('hidden');document.getElementById('balloons').classList.remove('hidden');document.getElementById('balloons').scrollIntoView({behavior:'smooth'})}
+const balloonMessages = <%- JSON.stringify(balloonMessages || ["","","","",""]) %>;
+let popped=0;
+function pop(el,index){
+ if(el.disabled)return;
+ el.disabled=true;el.classList.add('popped');el.textContent='✨';
+ popped++;
+ document.getElementById('balloonmsg').textContent=popped+' / 5 popped';
+ const message=(balloonMessages[index] || '').trim();
+ const messageBox=document.getElementById('balloon-message-'+index);
+ if(message && messageBox){
+   messageBox.textContent=message;
+   messageBox.classList.remove('hidden');
+   messageBox.classList.remove('message-pop');
+   void messageBox.offsetWidth;
+   messageBox.classList.add('message-pop');
+ }
+ if(popped===5)document.getElementById('cakebtn').classList.remove('hidden');
+}
+function showCake(){document.getElementById('cake').classList.remove('hidden');document.getElementById('cake').scrollIntoView({behavior:'smooth'})}
+function showAfterCake(){if(hasPhotos)showSection('memories');else if(hasMedia)showSection('media');else showSection('letter')}
+function showAfterMemories(){if(hasMedia)showSection('media');else showSection('letter')}
+function cutCake(){
+ const scene=document.getElementById('cake-scene');
+ if(scene.classList.contains('cut'))return;
+ scene.classList.add('cut');
+ document.getElementById('cutcakebtn').disabled=true;
+ document.getElementById('cutcakebtn').textContent='Cake cut! ♡';
+ setTimeout(()=>{
+   document.getElementById('wishmsg').classList.remove('hidden');
+   document.getElementById('gallerybtn').classList.remove('hidden');
+ },1450);
+}
+function showSection(id){document.getElementById(id)?.classList.remove('hidden');document.getElementById(id)?.scrollIntoView({behavior:'smooth'})}
+</script></body></html>
