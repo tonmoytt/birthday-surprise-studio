@@ -1,4 +1,6 @@
 require("dotenv").config();
+
+const fs = require("fs");
 const express = require("express");
 const session = require("express-session");
 const PgSession = require("connect-pg-simple")(session);
@@ -11,13 +13,35 @@ const { nanoid } = require("nanoid");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const required = ["SUPABASE_URL", "SUPABASE_SECRET_KEY", "SESSION_SECRET", "SESSION_DATABASE_URL", "CLOUDINARY_CLOUD_NAME", "CLOUDINARY_API_KEY", "CLOUDINARY_API_SECRET"];
-const missing = required.filter((key) => !process.env[key]);
-if (missing.length) console.warn("Missing environment variables:", missing.join(", "));
 
-const supabase = createClient(process.env.SUPABASE_URL || "https://example.supabase.co", process.env.SUPABASE_SECRET_KEY || "missing-secret", {
-  auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
-});
+const required = [
+  "SUPABASE_URL",
+  "SUPABASE_SECRET_KEY",
+  "SESSION_SECRET",
+  "SESSION_DATABASE_URL",
+  "CLOUDINARY_CLOUD_NAME",
+  "CLOUDINARY_API_KEY",
+  "CLOUDINARY_API_SECRET"
+];
+
+const missing = required.filter((key) => !process.env[key]);
+
+if (missing.length) {
+  console.warn("Missing environment variables:", missing.join(", "));
+}
+
+const supabase = createClient(
+  process.env.SUPABASE_URL || "https://example.supabase.co",
+  process.env.SUPABASE_SECRET_KEY || "missing-secret",
+  {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false
+    }
+  }
+);
+
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
   api_key: process.env.CLOUDINARY_API_KEY,
@@ -25,13 +49,23 @@ cloudinary.config({
   secure: true
 });
 
-const pgPool = process.env.SESSION_DATABASE_URL ? new Pool({
-  connectionString: process.env.SESSION_DATABASE_URL,
-  ssl: process.env.SESSION_DATABASE_SSL === "false" ? false : { rejectUnauthorized: false },
-  max: 2,
-  idleTimeoutMillis: 10000,
-  connectionTimeoutMillis: 10000
-}) : null;
+const pgPool = process.env.SESSION_DATABASE_URL
+  ? new Pool({
+      connectionString: process.env.SESSION_DATABASE_URL
+        .replace(/[?&]sslmode=[^&]*/i, '')
+        .replace(/[?&]$/, ''),
+      ssl: {
+        ca: fs.readFileSync(
+          path.join(__dirname, "certs", "supabase-prod-ca-2021.crt"),
+          "utf8"
+        ),
+        rejectUnauthorized: true
+      },
+      max: 2,
+      idleTimeoutMillis: 10000,
+      connectionTimeoutMillis: 10000
+    })
+  : null;
 
 app.set("trust proxy", 1);
 app.set("view engine", "ejs");

@@ -7,3 +7,7 @@ uploads/*
 !uploads/.gitkeep
 .DS_Store
 .vercel
+
+# Local-only files
+Environment
+views/*.backup
