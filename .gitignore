@@ -11,3 +11,5 @@ uploads/*
 # Local-only files
 Environment
 views/*.backup
+.env*
+\[debug\]
