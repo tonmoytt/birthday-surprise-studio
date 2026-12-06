@@ -132,8 +132,7 @@ function makeSlug(recipient) {
   return `${recipient.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24) || "surprise"}-${nanoid(6)}`;
 }
 function cloudinarySignature(params) {
-  const toSign = Object.keys(params).sort().map((key) => `${key}=${params[key]}`).join("&");
-  return crypto.createHash("sha1").update(toSign + process.env.CLOUDINARY_API_SECRET).digest("hex");
+  return cloudinary.utils.api_sign_request(params, process.env.CLOUDINARY_API_SECRET);
 }
 
 app.get("/", (req, res) => res.render("home"));
