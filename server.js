@@ -62,10 +62,18 @@ const pgPool = process.env.SESSION_DATABASE_URL
         rejectUnauthorized: true
       },
       max: 2,
-      idleTimeoutMillis: 10000,
-      connectionTimeoutMillis: 10000
+      idleTimeoutMillis: 30000,
+      connectionTimeoutMillis: 15000,
+      keepAlive: true,
+      keepAliveInitialDelayMillis: 10000
     })
   : null;
+
+if (pgPool) {
+  pgPool.on("error", (err) => {
+    console.error("PostgreSQL session pool idle connection error:", err.code || err.name, err.message);
+  });
+}
 
 app.set("trust proxy", 1);
 app.set("view engine", "ejs");
