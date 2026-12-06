@@ -22,9 +22,9 @@
 </div>
 <div class="cake-half cake-left"><div class="cake-half-top"></div><div class="cake-half-body"></div></div>
 <div class="cake-half cake-right"><div class="cake-half-top"></div><div class="cake-half-body"></div></div>
-</div><p>Close your eyes, make a wish, and cut your birthday cake!</p><button class="btn" id="cutcakebtn" onclick="cutCake()">Cut the cake</button><p id="wishmsg" class="hidden">May this wish find its way to you. ♡</p><button class="btn hidden" id="gallerybtn" onclick="showSection('memories')">See your memories</button></div>
-<% if(photos.length){ %><section id="memories" class="surprise-card hidden"><p class="eyebrow">SOME SWEET MOMENTS</p><h2>Little pieces of happiness</h2><div class="gallery-marquee" aria-label="A slideshow of your photos"><div class="gallery-track"><% photos.forEach(p=>{ %><figure><img src="<%= p.url %>" alt="A memory"><figcaption><%= p.caption || "A sweet memory" %></figcaption></figure><% }) %><% photos.forEach(p=>{ %><figure aria-hidden="true"><img src="<%= p.url %>" alt=""><figcaption><%= p.caption || "A sweet memory" %></figcaption></figure><% }) %></div></div><button class="btn" onclick="showSection('letter')">A letter for you</button></section><% } %>
-<% if(item.audio || item.video){ %><section id="media" class="surprise-card hidden"><p class="eyebrow">A MEMORY TO KEEP</p><h2>A little something to listen to / watch</h2><% if(item.audio){ %><audio controls src="<%= item.audio %>"></audio><% } %><% if(item.video){ %><video controls playsinline src="<%= item.video %>"></video><% } %><button class="btn" onclick="showSection('letter')">Continue</button></section><% } %>
+</div><p>Close your eyes, make a wish, and cut your birthday cake!</p><button class="btn" id="cutcakebtn" onclick="cutCake()">Cut the cake</button><p id="wishmsg" class="hidden">May this wish find its way to you. ♡</p><button class="btn hidden" id="gallerybtn" onclick="showSection('<%= photos.length ? 'memories' : (item.audio || item.video ? 'media' : 'letter') %>')"><%= photos.length ? 'See your memories' : ((item.audio || item.video) ? 'Watch & listen' : 'Read your letter') %></button></div>
+<% if(photos.length){ %><section id="memories" class="surprise-card hidden memory-section"><p class="eyebrow">SOME SWEET MOMENTS</p><h2>Little pieces of happiness</h2><div class="memory-carousel" id="memory-carousel" aria-label="A slideshow of your photos"><button type="button" class="memory-arrow memory-prev" aria-label="Previous photo">‹</button><div class="memory-viewport"><div class="memory-track"><% photos.forEach((p,index)=>{ %><figure class="memory-slide"><div class="memory-image-wrap"><img src="<%= p.url %>" alt="<%= p.caption || ('Sweet moment ' + (index + 1)) %>" loading="lazy"><span class="memory-index"><%= String(index + 1).padStart(2,'0') %></span></div><figcaption><%= p.caption || "A sweet memory" %></figcaption></figure><% }) %></div></div><button type="button" class="memory-arrow memory-next" aria-label="Next photo">›</button><div class="memory-dots" aria-label="Choose a photo"></div></div><p class="memory-hint"><span>♡</span> Swipe or tap to enjoy every moment</p><button class="btn" onclick="showSection('<%= (item.audio || item.video) ? 'media' : 'letter' %>')"><%= (item.audio || item.video) ? 'Watch & listen' : 'A letter for you' %></button></section><% } %>
+<% if(item.audio || item.video){ %><section id="media" class="surprise-card hidden media-section"><p class="eyebrow">A MEMORY TO KEEP</p><h2>A little something to listen to / watch</h2><div class="media-grid"><% if(item.audio){ %><div class="media-item"><p class="media-label">A voice / song for you</p><audio controls preload="metadata" src="<%= item.audio %>"></audio></div><% } %><% if(item.video){ %><div class="media-item"><p class="media-label">A memory on video</p><video controls playsinline preload="metadata" src="<%= item.video %>"></video></div><% } %></div><button class="btn" onclick="showSection('letter')">Continue to your letter</button></section><% } %>
 <section id="letter" class="surprise-card hidden"><p class="eyebrow">MY HEART</p><h2>Dear <%= item.recipient %>,</h2><p class="letter"><%= item.letter || "I hope your day is filled with warmth, laughter and all the little things that make you happy." %></p><button class="btn" onclick="showSection('final')">One last thing</button></section>
 <section id="final" class="surprise-card hidden"><div class="gift">💗</div><p class="eyebrow">ONE LAST THING</p><h1>For you,<br><span>with love.</span></h1><p><%= item.final_message || "May the year ahead bring you beautiful moments, brave dreams and reasons to smile." %></p><p class="signature">With love, <%= item.sender || "Someone special" %> ♡</p><button class="btn secondary" onclick="location.reload()">Replay surprise</button></section>
 </section></main>
@@ -92,4 +92,23 @@ function cutCake(){
  },1450);
 }
 function showSection(id){document.getElementById(id)?.classList.remove('hidden');document.getElementById(id)?.scrollIntoView({behavior:'smooth'})}
+function initMemoryCarousel(){
+ const carousel=document.getElementById('memory-carousel');
+ if(!carousel)return;
+ const track=carousel.querySelector('.memory-track');
+ const slides=Array.from(carousel.querySelectorAll('.memory-slide'));
+ const dotsWrap=carousel.querySelector('.memory-dots');
+ if(!track || !slides.length)return;
+ let index=0,timer=null,startX=0,dragging=false;
+ slides.forEach((_,i)=>{const dot=document.createElement('button');dot.type='button';dot.className='memory-dot';dot.setAttribute('aria-label','Go to photo '+(i+1));dot.addEventListener('click',()=>go(i,true));dotsWrap.appendChild(dot)});
+ function go(next,manual=false){index=(next+slides.length)%slides.length;track.style.transform=`translate3d(${-index*100}%,0,0)`;dotsWrap.querySelectorAll('.memory-dot').forEach((dot,i)=>dot.classList.toggle('active',i===index));if(manual)restart()}
+ function restart(){if(timer)clearInterval(timer);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(()=>go(index+1),3500)}
+ carousel.querySelector('.memory-prev')?.addEventListener('click',()=>go(index-1,true));
+ carousel.querySelector('.memory-next')?.addEventListener('click',()=>go(index+1,true));
+ carousel.addEventListener('touchstart',e=>{startX=e.touches[0].clientX;dragging=true;if(timer)clearInterval(timer)},{passive:true});
+ carousel.addEventListener('touchend',e=>{if(!dragging)return;dragging=false;const delta=e.changedTouches[0].clientX-startX;if(Math.abs(delta)>35)go(index+(delta<0?1:-1),true);else restart()},{passive:true});
+ carousel.addEventListener('mouseenter',()=>{if(timer)clearInterval(timer)});carousel.addEventListener('mouseleave',restart);
+ go(0);restart();
+}
+initMemoryCarousel();
 </script></body></html>
