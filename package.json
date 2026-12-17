@@ -10,7 +10,7 @@
     "test": "for f in test/*.test.js; do node $f || exit 1; done"
   },
   "engines": {
-    "node": ">=20"
+    "node": "24.x"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.0",
