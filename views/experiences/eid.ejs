@@ -1,0 +1,22 @@
+<%- include('_head',{themeColor:'#07202b', fonts:'family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@500;700'}) %>
+<% if (locked) { %><%- include('_lock',{lockEmoji:'🌙'}) %><% } else { %>
+<div class="sky" aria-hidden="true"><div class="stars"></div><div class="moon"><span></span></div></div>
+<div class="gate"><div><div class="gate-moon" aria-hidden="true">🌙</div><p class="eyebrow">A LITTLE LIGHT FOR YOU</p><h1 class="gold">Eid Mubarak</h1><p class="to">for <b><%= s.recipient %></b></p><button class="gate-btn">Tap to see the moon</button></div></div>
+<main id="story">
+<section class="hero"><p class="eyebrow">ঈদ মোবারক</p><h1 class="gold big" id="eidTitle">Eid Mubarak</h1><p class="to"><%= s.recipient %></p><p class="pre intro"><%= c.intro || 'May this Eid bring light, joy and peace to your heart and home.' %></p><div class="scroll-hint" aria-hidden="true">⌄</div></section>
+<% var w = (c.wishes||[]).filter(Boolean); if (w.length) { %><section class="lanterns rv"><h2>Tap a lantern <span class="bn">ফানুস ছুঁয়ে দেখুন</span></h2><div class="lantern-row"><% w.forEach(function(t,i){ %><button class="lantern" style="--d:<%= i*.7 %>s" data-i="<%= i %>" aria-label="Open lantern <%= i+1 %>"><span class="l-top"></span><span class="l-body">✦</span></button><% }) %></div><div class="lantern-card" id="lcard" role="status" aria-live="polite"></div></section><% } %>
+<% if (c.dua) { %><section class="dua rv"><div class="star8" aria-hidden="true"></div><h2>Dua <span class="bn">দোয়া</span></h2><p class="pre dua-text"><%= c.dua %></p></section><% } %>
+<% if (photos.length) { %><section class="mem rv"><h2>Moments of joy <span class="bn">আনন্দের মুহূর্ত</span></h2><div class="arch g-wrap" id="gal"></div></section><% } %>
+<% if (c.message) { %><section class="msg rv"><div class="parchment"><p class="pre"><%= c.message %></p><% if (s.sender) { %><p class="sig">— <%= s.sender %></p><% } %></div></section><% } %>
+<% if (video) { %><section class="vid rv"><video controls playsinline preload="none" src="<%= video %>"></video></section><% } %>
+<section class="finale rv"><div class="star8 big" aria-hidden="true"></div><h2 class="gold">Eid Mubarak</h2><p class="pre"><%= c.final_message || 'Taqabbalallahu minna wa minkum. Wishing you a blessed Eid!' %></p><button class="again" id="again">✨ Sparkle again</button></section>
+</main>
+<%- include('_tail') %>
+<script>
+var W=<%- scriptJson(w) %>,PH=<%- scriptJson(photos) %>;var fx=BSS.fx(BSS.$('canvas.fx'));
+BSS.start({audio:<%- scriptJson(audio) %>,onOpen:function(){document.body.classList.add('rise');fx.rain({chars:['✦','✧','⋆'],rate:.05,v1:.4,v2:1.1,s1:10,s2:20,sway:.2});BSS.reveal('.rv')}});
+BSS.reveal('.rv');BSS.gallery(BSS.$('#gal'),PH,{auto:5000});
+BSS.$$('.lantern').forEach(function(b){b.addEventListener('click',function(){b.classList.add('lit');var c=BSS.$('#lcard');c.classList.remove('show');void c.offsetWidth;c.textContent=W[+b.dataset.i];c.classList.add('show');fx.burst({n:18,shape:'spark',colors:['#ffd166','#fff3b0'],min:1,max:4,g:.03,s1:3,s2:6,ttl:50,x:b.getBoundingClientRect().left+20,y:b.getBoundingClientRect().top+30})})});
+var ag=BSS.$('#again');if(ag)ag.addEventListener('click',function(){fx.fireworks(6,['#ffd166','#fff3b0','#7fe0c0'])});
+</script></body></html>
+<% } %>

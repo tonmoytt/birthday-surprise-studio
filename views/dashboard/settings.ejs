@@ -1,0 +1,5 @@
+<%- include('../partials/head',{title:'Settings'}) %><%- include('../partials/header') %>
+<section class="page-head"><h1>Account settings</h1></section><section class="block"><div class="auth-card" style="margin:0">
+<% if (msg) { %><p class="ok" role="status"><%= msg %></p><% } %><% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
+<h2>Change password</h2><form method="post" action="/settings/password"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label>New password<input name="password" type="password" minlength="8" required autocomplete="new-password"></label><label>Confirm<input name="confirm" type="password" minlength="8" required autocomplete="new-password"></label><button class="btn full">Update password</button></form>
+<p class="tiny">Signed in with Google? You can still set a password here to also log in with email.</p></div></section><%- include('../partials/footer') %>

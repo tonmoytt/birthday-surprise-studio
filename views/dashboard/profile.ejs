@@ -1,0 +1,4 @@
+<%- include('../partials/head',{title:'Profile'}) %><%- include('../partials/header') %>
+<section class="page-head"><h1>My profile</h1></section><section class="block"><div class="auth-card" style="margin:0">
+<% if (saved) { %><p class="ok" role="status">Saved ✓</p><% } %><% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
+<form method="post" action="/profile"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label>Name<input name="display_name" value="<%= user.name %>" maxlength="80" required></label><label>Email<input value="<%= user.email %>" disabled></label><button class="btn full">Save</button></form></div></section><%- include('../partials/footer') %>

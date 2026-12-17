@@ -1,0 +1,26 @@
+<%- include('_head',{themeColor:'#fff1f2', fonts:'family=Playfair+Display:ital,wght@0,600;1,500&family=Pacifico'}) %>
+<% if (locked) { %><%- include('_lock',{lockEmoji:'💌'}) %><% } else { %>
+<% var rs=(c.reasons||[]).filter(Boolean); %>
+<div class="gate"><div><div class="heart-big" aria-hidden="true">❤</div><p class="eyebrow">FOR YOU</p><h1 class="pac"><%= s.recipient %></h1><button class="gate-btn">Open with love</button></div></div>
+<main class="deck" id="deck"><div class="step-dots"></div>
+<section class="step"><svg class="rose" viewBox="0 0 120 160" aria-hidden="true"><path class="stem" d="M60 150V78"/><path class="leaf" d="M60 120c-22-2-30-16-30-22 20 0 28 10 30 22z"/><g class="bloom"><circle class="p p3" cx="60" cy="56" r="34"/><circle class="p p2" cx="60" cy="58" r="24"/><circle class="p p1" cx="60" cy="60" r="13"/></g></svg>
+<p class="pre intro"><%= c.intro || 'Some feelings are too big for words, so I made you a rose.' %></p><button class="nx" id="tapRose">🌹 Touch the rose</button><p class="secret pre" id="secret" role="status"><%= c.secret_message || 'You are my favourite person in the whole world.' %></p><button class="nx ghost" data-next id="n1" hidden>Continue ❤</button></section>
+<section class="step"><div class="giftbox" id="gift" role="button" tabindex="0" aria-label="Open the gift"><div class="lid"></div><div class="box"></div><div class="in pre" id="giftTxt"><%= c.gift_message || 'My heart is yours — wrapped with love.' %></div></div><p class="muted">Tap the gift</p><button class="nx" data-next id="n2" hidden>Continue ❤</button></section>
+<% if (rs.length) { %><section class="step"><h2 class="pac">Why I love you</h2><div class="hearts"><% rs.forEach(function(t,i){ %><button class="hcard" aria-label="Reason <%= i+1 %>"><span class="hf">♥ <%= i+1 %></span><span class="hb pre"><%= t %></span></button><% }) %></div><button class="nx" data-next>Continue ❤</button></section><% } %>
+<% if (photos.length) { %><section class="step"><h2 class="pac">Our memories</h2><div class="heartpic g-wrap" id="gal"></div><button class="nx" data-next>Continue ❤</button></section><% } %>
+<% if (c.letter) { %><section class="step"><div class="env" id="env" role="button" tabindex="0" aria-label="Open the letter"><div class="flap"></div><div class="paper pre"><%= c.letter %><% if (s.sender) { %>
+
+— <%= s.sender %><% } %></div></div><p class="muted" id="envhint">Tap to open the letter</p><button class="nx" data-next>Continue ❤</button></section><% } %>
+<section class="step"><div class="beat" aria-hidden="true">❤</div><h1 class="pac">I love you</h1><p class="pre intro"><%= c.final_message || 'Happy Valentine\'s Day, my love.' %></p><% if (video) { %><video controls playsinline preload="none" src="<%= video %>" class="vv"></video><% } %><button class="nx" id="again">💞 Send love</button><button class="nx ghost" data-restart>↺ Again</button></section></main>
+<%- include('_tail') %>
+<script>
+var PH=<%- scriptJson(photos) %>;var fx=BSS.fx(BSS.$('canvas.fx'));var hearts=['❤','💖','💕','🌹'];
+var st=BSS.stepper(BSS.$('#deck'),{onStep:function(i,el){if(el.querySelector('.beat'))fx.burst({n:50,emoji:hearts,s1:18,s2:30,shape:'spark',up:6,y:innerHeight,max:9,g:.15,ttl:120})}});
+BSS.start({audio:<%- scriptJson(audio) %>,onOpen:function(){fx.rain({chars:hearts,rate:.05,v1:.5,v2:1.4,s1:14,s2:26,sway:.4});st.show(0)}});st.show(0);
+BSS.$('#tapRose').addEventListener('click',function(){BSS.$('.rose').classList.add('open');BSS.$('#secret').classList.add('show');BSS.$('#n1').hidden=false;this.hidden=true;fx.burst({n:30,emoji:['🌹','❤'],s1:18,s2:28,shape:'spark',up:5,max:7,g:.12,ttl:90})});
+function openGift(){BSS.$('#gift').classList.add('open');BSS.$('#n2').hidden=false;fx.burst({n:40,emoji:['🎁','💖','✨'],s1:16,s2:28,shape:'spark',up:6,max:8,g:.14,ttl:100})}var g=BSS.$('#gift');g.addEventListener('click',openGift);g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')openGift()});
+BSS.$$('.hcard').forEach(function(b){b.addEventListener('click',function(){b.classList.toggle('on')})});BSS.gallery(BSS.$('#gal'),PH,{auto:4500});
+var env=BSS.$('#env');if(env){var o=function(){env.classList.add('open');BSS.$('#envhint').hidden=true};env.addEventListener('click',o);env.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')o()})}
+BSS.$('#again').addEventListener('click',function(){fx.burst({n:60,emoji:hearts,s1:18,s2:32,shape:'spark',up:7,y:innerHeight,max:10,g:.15,ttl:130})});
+</script></body></html>
+<% } %>

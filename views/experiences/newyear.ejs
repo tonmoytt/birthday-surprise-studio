@@ -1,0 +1,22 @@
+<%- include('_head',{themeColor:'#07070f', fonts:'family=Bebas+Neue&family=Space+Grotesk:wght@400;600;700'}) %>
+<% if (locked) { %><%- include('_lock',{lockEmoji:'🎆'}) %><% } else { %>
+<% var yr = c.year || String(new Date().getFullYear()+1); var w=(c.wishes||[]).filter(Boolean); %>
+<div class="gate"><div><p class="eyebrow">COUNTDOWN</p><h1 class="neon"><%= yr %></h1><p>A new year surprise for <b><%= s.recipient %></b></p><button class="gate-btn">Start the countdown</button></div></div>
+<main class="deck" id="deck"><div class="step-dots"></div>
+<section class="step s-count"><p class="eyebrow">NEW YEAR · নতুন বছর</p><div class="clock" id="clock" aria-live="off"><div><b id="cd">00</b><span>days</span></div><div><b id="ch">00</b><span>hours</span></div><div><b id="cm">00</b><span>mins</span></div><div><b id="cs">00</b><span>secs</span></div></div><p class="pre intro" id="cl"><%= c.intro || 'Another year, another chance to shine.' %></p><button class="nx" data-next>Skip to the fireworks →</button></section>
+<section class="step s-boom"><h1 class="neon huge" id="year"><%= yr %></h1><p class="hny">Happy New Year, <%= s.recipient %>!</p><button class="nx" id="boom">🎆 Launch fireworks</button><button class="nx ghost" data-next>Next →</button></section>
+<% if (w.length) { %><section class="step s-wish"><h2>Wishes for <%= yr %></h2><div class="cards"><% w.forEach(function(t,i){ %><button class="flip" aria-label="Reveal wish <%= i+1 %>"><span class="f-in"><span class="f-front">#<%= i+1 %></span><span class="f-back pre"><%= t %></span></span></button><% }) %></div><button class="nx" data-next>Next →</button></section><% } %>
+<% if (photos.length) { %><section class="step s-mem"><h2>Last year in moments</h2><div class="film g-wrap" id="gal"></div><button class="nx" data-next>Next →</button></section><% } %>
+<% if (c.message) { %><section class="step s-msg"><div class="msgbox"><p class="pre"><%= c.message %></p><% if (s.sender) { %><p class="sig">— <%= s.sender %></p><% } %></div><button class="nx" data-next>Next →</button></section><% } %>
+<section class="step s-end"><h1 class="neon">Cheers to <%= yr %></h1><p class="pre intro"><%= c.final_message || 'May this year be your best one yet.' %></p><button class="nx" id="again">🎉 Celebrate again</button><button class="nx ghost" data-restart>↺ Start over</button></section></main>
+<%- include('_tail') %>
+<script>
+var PH=<%- scriptJson(photos) %>,TARGET=<%- scriptJson(c.target_date||'') %>;var fx=BSS.fx(BSS.$('canvas.fx'));var st=BSS.stepper(BSS.$('#deck'),{onStep:function(i,el){if(el.classList.contains('s-boom')){fx.fireworks(7)}if(el.classList.contains('s-end')){fx.burst({n:70,up:8,y:innerHeight,max:11,g:.2})}}});
+BSS.start({audio:<%- scriptJson(audio) %>,onOpen:function(){st.show(0)}});st.show(0);
+var two=function(n){return String(n).padStart(2,'0')};
+if(TARGET){var t=BSS.countdown(TARGET,function(r){BSS.$('#cd').textContent=two(r.days);BSS.$('#ch').textContent=two(r.hours);BSS.$('#cm').textContent=two(r.mins);BSS.$('#cs').textContent=two(r.secs);if(r.done){clearInterval(t);BSS.$('#cl').textContent='It\'s here! Happy New Year!';BSS.$('.s-count .nx').textContent='Fireworks! →'}})}else{BSS.$('#clock').hidden=true}
+BSS.$('#boom').addEventListener('click',function(){fx.fireworks(8)});BSS.$('#again').addEventListener('click',function(){fx.fireworks(8);fx.burst({n:60,up:8,y:innerHeight,max:11,g:.2})});
+BSS.$$('.flip').forEach(function(b){b.addEventListener('click',function(){b.classList.toggle('on');if(b.classList.contains('on'))fx.burst({n:14,x:b.getBoundingClientRect().left+60,y:b.getBoundingClientRect().top+40,shape:'spark',min:1,max:4,g:.05,ttl:40,s1:3,s2:5})})});
+BSS.gallery(BSS.$('#gal'),PH,{auto:4000});
+</script></body></html>
+<% } %>

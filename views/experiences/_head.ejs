@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title><%= s.recipient %> · <%= engine.label %> surprise</title><meta name="robots" content="noindex,nofollow">
+<meta property="og:type" content="website"><meta property="og:title" content="A <%= engine.label %> surprise for <%= s.recipient %>"><meta property="og:description" content="Someone made something special for you. Tap to open.">
+<% if (!locked && photos.length && photos[0].url) { %><meta property="og:image" content="<%= photos[0].url.replace('/upload/','/upload/f_auto,q_auto,w_1200,h_630,c_fill/') %>"><% } %>
+<meta name="theme-color" content="<%= themeColor %>"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&<%- fonts %>&display=swap">
+<link rel="stylesheet" href="/exp/base.css"><link rel="stylesheet" href="/exp/<%= engine.key %>.css"></head>
+<body class="exp exp-<%= engine.key %> <%= typeof bodyClass !== 'undefined' ? bodyClass : '' %>">
+<% if (preview) { %><div class="preview-bar">PREVIEW — not saved yet</div><% } %>

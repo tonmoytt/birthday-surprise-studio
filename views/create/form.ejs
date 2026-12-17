@@ -1,0 +1,29 @@
+<%- include('../partials/head',{title: mode==='edit' ? 'Edit wish' : 'Create: ' + t.name_en}) %><%- include('../partials/header') %>
+<% const action = mode==='edit' ? '/edit/'+slug : '/create/'+t.slug; const v = values; const m = engine.media || {}; %>
+<section class="page-head" style="--accent:<%= (c && c.theme && c.theme.accent) || '#ef8eae' %>"><nav class="crumbs"><a href="/explore">All occasions</a><span>›</span><% if (c) { %><a href="/c/<%= c.slug %>"><%= c.name_en %></a><span>›</span><% } %><span><%= t.name_en %></span></nav>
+<h1><span class="cat-emoji"><%= c ? c.icon : '🎁' %></span> <%= mode==='edit' ? 'Edit your wish' : t.name_en %></h1><p class="bn lead-bn"><%= t.name_bn %></p>
+<% if (mode==='create' && user) { %><form method="post" action="/saved/<%= t.slug %>" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn small ghost"><%= saved ? '♥ Saved' : '♡ Save this occasion' %></button></form><% } %></section>
+<section class="block"><% if (errors.length) { %><div class="error" role="alert"><% errors.forEach(function(e){ %><div><%= e %></div><% }) %></div><% } %>
+<form id="wish-form" class="wish-form" method="post" action="<%= action %>" data-sig-url="/upload-signature" data-preview-action="/preview/<%= t.slug %>" data-action="<%= action %>">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="media_photos" id="media_photos"><input type="hidden" name="media_audio" id="media_audio"><input type="hidden" name="media_video" id="media_video">
+<fieldset><legend>1 · The people <span class="bn">মানুষ</span></legend>
+<label><%= engine.recipient[0] %> <span class="bn"><%= engine.recipient[1] %></span><input name="recipient" value="<%= v.recipient %>" maxlength="80" required></label>
+<label>From (your name) <span class="bn">আপনার নাম</span><input name="sender" value="<%= v.sender %>" maxlength="80"></label></fieldset>
+<fieldset><legend>2 · Your words <span class="bn">আপনার কথা</span></legend>
+<% engine.fields.forEach(function(f){ var val = v.content[f.key]; %>
+<% if (f.type==='text') { %><label><%= f.en %> <span class="bn"><%= f.bn %></span><input name="f_<%= f.key %>" value="<%= val || '' %>" maxlength="<%= f.max %>" <%= f.required ? 'required' : '' %>></label>
+<% } else if (f.type==='textarea') { %><label><%= f.en %> <span class="bn"><%= f.bn %></span><textarea name="f_<%= f.key %>" rows="4" maxlength="<%= f.max %>"><%= val || '' %></textarea><% if (f.hint) { %><small class="muted"><%= f.hint %></small><% } %></label>
+<% } else if (f.type==='date') { %><label><%= f.en %> <span class="bn"><%= f.bn %></span><input type="date" name="f_<%= f.key %>" value="<%= val || '' %>"></label>
+<% } else if (f.type==='messages') { %><div class="group"><p class="gl"><%= f.en %> <span class="bn"><%= f.bn %></span></p><% for (var i=1;i<=f.count;i++){ %><input name="f_<%= f.key %>_<%= i %>" value="<%= (val && val[i-1]) || '' %>" maxlength="<%= f.max %>" placeholder="#<%= i %>" aria-label="<%= f.en %> <%= i %>"><% } %></div>
+<% } else if (f.type==='milestones') { %><div class="group"><p class="gl"><%= f.en %> <span class="bn"><%= f.bn %></span></p><% for (var i=1;i<=f.count;i++){ var mm=(val&&val[i-1])||{}; %><div class="ms"><input name="f_<%= f.key %>_<%= i %>_date" value="<%= mm.date||'' %>" placeholder="When (e.g. March 2023)" maxlength="40" aria-label="When <%= i %>"><input name="f_<%= f.key %>_<%= i %>_title" value="<%= mm.title||'' %>" placeholder="Moment title" maxlength="80" aria-label="Title <%= i %>"><textarea name="f_<%= f.key %>_<%= i %>_text" rows="2" maxlength="400" placeholder="A few words about it" aria-label="Text <%= i %>"><%= mm.text||'' %></textarea></div><% } %></div>
+<% } %><% }) %></fieldset>
+<% if (m.photos || m.audio || m.video) { %><fieldset><legend>3 · Photos, music &amp; video <span class="bn">ছবি, গান ও ভিডিও</span></legend>
+<% if (m.photos) { %><div class="group"><p class="gl">Photos (up to 25, 10 MB each) <span class="bn">ছবি</span></p><input type="file" id="photoInput" accept="image/*" multiple><div id="photoList" class="photo-list"></div></div><% } %>
+<% if (m.audio) { %><div class="group"><p class="gl">Background music (mp3/m4a, up to 25 MB) <span class="bn">গান</span></p><input type="file" id="audioInput" accept="audio/*"><p id="audioInfo" class="tiny"></p></div><% } %>
+<% if (m.video) { %><div class="group"><p class="gl">Video message (up to 100 MB) <span class="bn">ভিডিও</span></p><input type="file" id="videoInput" accept="video/*"><p id="videoInfo" class="tiny"></p></div><% } %></fieldset><% } %>
+<fieldset><legend>4 · Privacy <span class="bn">গোপনীয়তা</span></legend><label>Secret code (optional) <span class="bn">গোপন কোড</span><input name="unlock_code" value="<%= v.unlock_code %>" maxlength="60" autocomplete="off"><small class="muted">If set, the surprise stays hidden until this code is entered.</small></label></fieldset>
+<div id="upload-status" class="upload-status" role="status" aria-live="polite"></div><progress id="upload-progress" max="100" value="0" hidden></progress>
+<div class="cta-row"><button type="button" class="btn ghost" id="preview-btn">👁 Preview</button><button class="btn" id="save-btn"><%= mode==='edit' ? 'Save changes' : 'Create my surprise ✨' %></button></div>
+</form></section>
+<script>window.__MEDIA = <%- scriptJson(media) %>;</script><script src="/uploader.js" defer></script>
+<%- include('../partials/footer') %>

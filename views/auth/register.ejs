@@ -1,0 +1,7 @@
+<%- include('../partials/head',{title:'Sign up'}) %><%- include('../partials/header') %>
+<section class="auth-card"><h1>Create your account</h1><p class="bn lead-bn">নতুন অ্যাকাউন্ট খুলুন</p>
+<% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
+<a class="btn google" href="/auth/google"><span>G</span> Sign up with Google</a><div class="or"><span>or</span></div>
+<form method="post" action="/register"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="next" value="<%= next %>">
+<label>Your name<input name="name" maxlength="80" autocomplete="name"></label><label>Email<input name="email" type="email" required autocomplete="email"></label><label>Password (8+ characters)<input name="password" type="password" minlength="8" required autocomplete="new-password"></label><button class="btn full">Sign up</button></form>
+<p class="tiny center">Already have an account? <a href="/login">Log in</a></p></section><%- include('../partials/footer') %>

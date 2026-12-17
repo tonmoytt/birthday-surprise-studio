@@ -1,0 +1,6 @@
+<%- include('../partials/head',{title:'Forgot password'}) %><%- include('../partials/header') %>
+<section class="auth-card"><h1>Forgot your password?</h1><p class="muted">Enter your email and we will send a link to set a new one. <span class="bn">ইমেইল দিন, নতুন পাসওয়ার্ডের লিংক পাঠানো হবে।</span></p>
+<% if (sent) { %><p class="ok" role="status">If that email has an account, a reset link is on its way. Open it in this same browser.</p><% } else { %>
+<% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
+<form method="post" action="/forgot"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label>Email<input name="email" type="email" required autocomplete="email"></label><button class="btn full">Send reset link</button></form><% } %>
+<p class="tiny center"><a href="/login">Back to log in</a></p></section><%- include('../partials/footer') %>

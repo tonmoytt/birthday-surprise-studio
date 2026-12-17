@@ -1,0 +1,25 @@
+<%
+var V={'get-well':{t:'Get Well Soon',bn:'তাড়াতাড়ি সুস্থ হয়ে ওঠো',i:'💚'},'best-of-luck':{t:'Best of Luck',bn:'শুভকামনা',i:'🍀'},'stay-strong':{t:'Stay Strong',bn:'সাহস রাখো',i:'💪'},'motivational':{t:'You\'ve Got This',bn:'তুমি পারবে',i:'🌟'}};
+var v=V[variant]||V['get-well']; var rs=(c.reasons||[]).filter(Boolean);
+%><%- include('_head',{themeColor:'#fffbe8', fonts:'family=Quicksand:wght@500;700&family=Lora:ital,wght@0,500;1,500'}) %>
+<% if (locked) { %><%- include('_lock',{lockEmoji:v.i}) %><% } else { %>
+<div class="dawn" aria-hidden="true"><i class="sun"></i></div>
+<div class="gate"><div><div class="seed" aria-hidden="true">🌱</div><p class="eyebrow">SOMEONE IS THINKING OF YOU</p><h1><%= v.t %></h1><p class="to">for <b><%= s.recipient %></b></p><button class="gate-btn">Take a gentle breath 🌿</button></div></div>
+<main class="deck" id="deck"><div class="step-dots"></div>
+<section class="step"><div class="breath" id="breath" aria-hidden="true"><span id="bt">Breathe in…</span></div><h1><%= v.t %></h1><p class="bn"><%= v.bn %></p><p class="pre intro"><%= c.intro || 'Take a slow breath. There is no hurry. You are not alone.' %></p><button class="nx" data-next>Continue 🌿</button></section>
+<section class="step"><h2>Grow something good <span class="bn">যত্ন নাও</span></h2><div class="garden"><div class="plant" id="plant" data-stage="0"><div class="stem"></div><div class="leaf l1"></div><div class="leaf l2"></div><div class="leaf l3"></div><div class="flower">🌻</div></div><div class="pot"></div></div><div class="holds" id="holds" role="status" aria-live="polite"></div><button class="nx" id="water" data-total="<%= Math.max(rs.length,1) %>">💧 Water the seed</button><button class="nx" data-next id="n2" hidden>Continue 🌻</button></section>
+<% if (c.message) { %><section class="step"><div class="letter"><p class="pre"><%= c.message %></p><% if (s.sender) { %><p class="sig">— <%= s.sender %></p><% } %></div><button class="nx" data-next>Continue 🌿</button></section><% } %>
+<% if (photos.length) { %><section class="step"><h2>Bright memories <span class="bn">উজ্জ্বল স্মৃতি</span></h2><div class="soft g-wrap" id="gal"></div><button class="nx" data-next>Continue 🌿</button></section><% } %>
+<section class="step"><div class="sunrise" aria-hidden="true"><%= v.i %></div><h1>You've got this</h1><p class="pre intro"><%= c.final_message || 'Rest, heal and keep believing. Better days are already on their way.' %></p><% if (video) { %><video controls playsinline preload="none" src="<%= video %>" class="vv"></video><% } %><button class="nx" id="again">🌸 Send warm wishes</button><button class="nx ghost" data-restart>↺ Again</button></section></main>
+<%- include('_tail') %>
+<script>
+var PH=<%- scriptJson(photos) %>,R=<%- scriptJson(rs.length ? rs : ['You are stronger than you think.']) %>;var fx=BSS.fx(BSS.$('canvas.fx'));var petals=['🌸','🌼','🍃','💚'];
+var bt=BSS.$('#breath span'),ph=0,bi;function breathe(){if(bi)return;var w=['Breathe in…','Hold…','Breathe out…'];bt.textContent=w[0];bi=setInterval(function(){ph=(ph+1)%3;bt.textContent=w[ph]},2300)}
+var stage=0,plant=BSS.$('#plant'),w=BSS.$('#water'),holds=BSS.$('#holds');
+w.addEventListener('click',function(){if(stage>=R.length)return;var p=document.createElement('p');p.className='hold';p.textContent=R[stage];holds.innerHTML='';holds.appendChild(p);stage++;plant.dataset.stage=Math.min(4,Math.ceil(stage/R.length*4));fx.burst({n:14,emoji:['💧','🌿'],shape:'spark',s1:12,s2:20,up:2,max:3,g:.1,ttl:50,x:innerWidth/2,y:innerHeight*.35});
+ if(stage>=R.length){plant.dataset.stage=4;w.hidden=true;BSS.$('#n2').hidden=false;fx.burst({n:36,emoji:petals,shape:'spark',s1:16,s2:26,up:5,max:7,g:.1,ttl:100})}else w.textContent='💧 Water again ('+stage+'/'+R.length+')'});
+var st=BSS.stepper(BSS.$('#deck'),{onStep:function(i,el){if(el.querySelector('#breath'))breathe()}});
+BSS.start({audio:<%- scriptJson(audio) %>,onOpen:function(){fx.rain({chars:['🍃','🌸'],rate:.02,v1:.3,v2:.8,s1:12,s2:20,sway:.4});st.show(0)}});st.show(0);BSS.gallery(BSS.$('#gal'),PH,{auto:4500});
+BSS.$('#again').addEventListener('click',function(){fx.burst({n:50,emoji:petals,shape:'spark',s1:16,s2:28,up:7,y:innerHeight,max:9,g:.12,ttl:120})});
+</script></body></html>
+<% } %>

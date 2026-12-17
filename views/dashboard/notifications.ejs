@@ -1,0 +1,3 @@
+<%- include('../partials/head',{title:'Notifications'}) %><%- include('../partials/header') %>
+<section class="page-head"><h1>My notifications <span class="bn">নোটিফিকেশন</span></h1></section><section class="block"><% if (!notes.length) { %><p class="muted">Nothing yet.</p><% } %>
+<ul class="plain"><% notes.forEach(function(n){ %><li class="note <%= n.read_at ? '' : 'new' %>"><b><%= n.title %></b><br><span class="muted"><%= n.body %></span><br><span class="tiny"><%= new Date(n.created_at).toLocaleString('en-GB') %></span></li><% }) %></ul></section><%- include('../partials/footer') %>

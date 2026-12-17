@@ -1,0 +1,24 @@
+<%
+var TITLES={'friendship-day':['Happy Friendship Day','শুভ বন্ধুত্ব দিবস'],'childrens-day':['Happy Children\'s Day','শুভ শিশু দিবস'],'teachers-day':['Happy Teachers\' Day','শিক্ষক দিবসের শুভেচ্ছা'],'christmas':['Merry Christmas','শুভ বড়দিন'],'mothers-day':['Happy Mother\'s Day','শুভ মা দিবস'],'fathers-day':['Happy Father\'s Day','শুভ বাবা দিবস'],'womens-day':['Happy Women\'s Day','আন্তর্জাতিক নারী দিবসের শুভেচ্ছা'],'other-special-day':['A Special Day for You','আপনার জন্য বিশেষ শুভেচ্ছা']};
+var sp=special||{emoji:'🎉',motifs:['🎉'],style:'playful'}; var tt=TITLES[occasion]||TITLES['other-special-day'];
+%><%- include('_head',{themeColor:(sp.bg||'#faf5ff'), bodyClass:'st-'+sp.style, fonts:'family=Baloo+2:wght@500;700&family=Playfair+Display:wght@600;700&family=Patrick+Hand'}) %>
+<% if (locked) { %><%- include('_lock',{lockEmoji:sp.emoji}) %><% } else { %>
+<% var notes=(c.wishes||[]).filter(Boolean); %>
+<style>body.exp-special{--bg:<%= sp.bg %>;--ink:<%= sp.ink %>;--ac:<%= sp.accent %>}</style>
+<div class="bunting" aria-hidden="true"><% for (var i=0;i<14;i++){ %><i style="--i:<%= i %>"></i><% } %></div>
+<div class="gate"><div><div class="envelope" aria-hidden="true"><div class="flap"></div><div class="stamp"><%= sp.emoji %></div></div><p class="eyebrow"><%= tt[1] %></p><h1><%= tt[0] %></h1><p class="to">for <b><%= s.recipient %></b></p><button class="gate-btn">Open the card <%= sp.emoji %></button></div></div>
+<main class="deck" id="deck"><div class="step-dots"></div>
+<section class="step"><div class="motif" aria-hidden="true"><% sp.motifs.forEach(function(m,i){ %><span style="--d:<%= i*.4 %>s"><%= m %></span><% }) %></div><h1 class="title"><%= tt[0] %></h1><p class="bn"><%= tt[1] %></p><p class="pre intro"><%= c.intro || 'Today is a good day to tell you how much you mean to us.' %></p><button class="nx" data-next>Open ›</button></section>
+<% if (notes.length) { %><section class="step"><h2>Little notes <span class="bn">ছোট্ট বার্তা</span></h2><div class="cards"><% notes.forEach(function(t,i){ %><button class="flip" aria-label="Open note <%= i+1 %>"><span class="ff"><%= sp.motifs[i%sp.motifs.length] %> <%= i+1 %></span><span class="fb pre"><%= t %></span></button><% }) %></div><p class="muted">Tap a card to flip it</p><button class="nx" data-next>Next ›</button></section><% } %>
+<% if (c.message) { %><section class="step"><div class="paper"><p class="pre"><%= c.message %></p><% if (s.sender) { %><p class="sig">— <%= s.sender %></p><% } %></div><button class="nx" data-next>Next ›</button></section><% } %>
+<% if (photos.length) { %><section class="step"><h2>Our moments <span class="bn">আমাদের মুহূর্ত</span></h2><div class="frame g-wrap" id="gal"></div><button class="nx" data-next>Next ›</button></section><% } %>
+<section class="step"><div class="motif big" aria-hidden="true"><span><%= sp.emoji %></span></div><h1 class="title"><%= tt[0] %></h1><p class="pre intro"><%= c.final_message || 'With all my love, today and always.' %></p><% if (video) { %><video controls playsinline preload="none" src="<%= video %>" class="vv"></video><% } %><button class="nx" id="again"><%= sp.emoji %> Celebrate</button><button class="nx ghost" data-restart>↺ Again</button></section></main>
+<%- include('_tail') %>
+<script>
+var PH=<%- scriptJson(photos) %>,M=<%- scriptJson(sp.motifs) %>,STYLE=<%- scriptJson(sp.style) %>;var fx=BSS.fx(BSS.$('canvas.fx'));
+var st=BSS.stepper(BSS.$('#deck'),{onStep:function(i,el){if(el.querySelector('#again'))fx.burst({n:44,emoji:M,shape:'spark',s1:18,s2:30,up:6,max:8,g:.13,ttl:110})}});
+BSS.start({audio:<%- scriptJson(audio) %>,onOpen:function(){var snow=STYLE==='snow',pet=STYLE==='petals';fx.rain({chars:snow?['❄️','✨']:pet?M:M.slice(0,2),rate:snow?.08:.035,v1:.4,v2:1.2,s1:12,s2:24,sway:.35});st.show(0)}});st.show(0);BSS.gallery(BSS.$('#gal'),PH,{auto:4500});
+BSS.$$('.flip').forEach(function(b){b.addEventListener('click',function(){b.classList.toggle('on')})});
+BSS.$('#again').addEventListener('click',function(){fx.burst({n:60,emoji:M,shape:'spark',s1:18,s2:32,up:7,y:innerHeight,max:10,g:.14,ttl:130})});
+</script></body></html>
+<% } %>

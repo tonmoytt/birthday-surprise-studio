@@ -1,0 +1,21 @@
+<%- include('_head',{themeColor:'#1a0f14', fonts:'family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Dancing+Script:wght@500;700'}) %>
+<% if (locked) { %><%- include('_lock',{lockEmoji:'💍'}) %><% } else { %>
+<% var ms=(c.milestones||[]); %>
+<div class="gate"><div><svg class="rings" viewBox="0 0 200 120" aria-hidden="true"><circle class="ring r1" cx="78" cy="62" r="40"/><circle class="ring r2" cx="122" cy="62" r="40"/><path class="gem" d="M100 14l8 10-8 10-8-10z"/></svg><p class="eyebrow"><%= c.years ? c.years + ' ANNIVERSARY' : 'HAPPY ANNIVERSARY' %></p><h1 class="script"><%= s.recipient %><%= s.sender ? ' & ' + s.sender : '' %></h1><button class="gate-btn">Open our story</button></div></div>
+<main id="story">
+<section class="open"><p class="eyebrow"><%= c.date ? 'SINCE ' : 'TOGETHER' %><span id="since"></span></p><h1 class="script big">Happy <%= c.years ? c.years + ' ' : '' %>Anniversary</h1><div class="together" id="tog" hidden><div><b id="ty">0</b><span>years</span></div><div><b id="tm">0</b><span>months</span></div><div><b id="td">0</b><span>days</span></div></div><div class="hint" aria-hidden="true">⌄</div></section>
+<% if (c.first_meeting) { %><section class="first rv"><h2>How it began</h2><p class="pre drop"><%= c.first_meeting %></p></section><% } %>
+<% if (ms.length) { %><section class="timeline rv"><h2>Our moments</h2><ol class="tl"><% ms.forEach(function(m,i){ %><li class="rv <%= i%2 ? 'right':'' %>"><span class="dot"></span><div class="tl-card"><% if (m.date) { %><small><%= m.date %></small><% } %><h3><%= m.title %></h3><p class="pre"><%= m.text %></p></div></li><% }) %></ol></section><% } %>
+<% if (photos.length) { %><section class="mem rv"><h2>Us, in pictures</h2><div class="polaroid g-wrap" id="gal"></div></section><% } %>
+<% if (c.letter) { %><section class="letter rv"><div class="paper"><p class="hand" id="lt" data-full="1"></p><% if (s.sender) { %><p class="hand sig">Forever yours,<br><%= s.sender %></p><% } %></div></section><% } %>
+<% if (video) { %><section class="vid rv"><video controls playsinline preload="none" src="<%= video %>"></video></section><% } %>
+<section class="finale rv"><h2 class="script">Here's to us</h2><p class="pre fm"><%= c.final_message || 'Thank you for every moment. I love you, today and always.' %></p><button class="again" id="again">💛 Celebrate</button></section></main>
+<%- include('_tail') %>
+<script>
+var PH=<%- scriptJson(photos) %>,D=<%- scriptJson(c.date||'') %>,L=<%- scriptJson(c.letter||'') %>;var fx=BSS.fx(BSS.$('canvas.fx'));
+if(D){var d0=new Date(D+'T00:00:00');if(!isNaN(d0)){BSS.$('#since').textContent=BSS.fmtDate(D);var n=new Date(),m=(n.getFullYear()-d0.getFullYear())*12+n.getMonth()-d0.getMonth();if(n.getDate()<d0.getDate())m--;if(m>=0){var anchor=new Date(d0);anchor.setMonth(d0.getMonth()+m);BSS.$('#ty').textContent=Math.floor(m/12);BSS.$('#tm').textContent=m%12;BSS.$('#td').textContent=Math.max(0,Math.floor((n-anchor)/864e5));BSS.$('#tog').hidden=false}}}
+BSS.start({audio:<%- scriptJson(audio) %>,onOpen:function(){fx.rain({chars:['♥','✦','❀'],rate:.04,v1:.4,v2:1.1,s1:12,s2:22,sway:.35})}});BSS.reveal('.rv');BSS.gallery(BSS.$('#gal'),PH,{auto:5500});
+var lt=BSS.$('#lt'),typed=false;if(lt&&!('IntersectionObserver' in window)){BSS.type(lt,L,22)}else if(lt){new IntersectionObserver(function(e,o){if(e[0].isIntersecting&&!typed){typed=true;BSS.type(lt,L,22);o.disconnect()}},{threshold:.4}).observe(lt)}
+BSS.$('#again').addEventListener('click',function(){fx.burst({n:60,up:7,y:innerHeight,max:10,g:.16,emoji:['💛','✨','💍'],s1:18,s2:30,shape:'spark',ttl:110})});
+</script></body></html>
+<% } %>

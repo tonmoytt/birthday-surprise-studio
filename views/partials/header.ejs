@@ -1,0 +1,6 @@
+<header class="topbar"><a class="brand" href="/" aria-label="Birthday Surprise Studio home"><span class="brand-mark">🎁</span><span>Surprise <b>Studio</b></span></a>
+<button class="menu-btn" aria-label="Menu" aria-expanded="false" onclick="var n=document.getElementById('nav');var o=n.classList.toggle('open');this.setAttribute('aria-expanded',o)">☰</button>
+<nav id="nav" class="nav" aria-label="Main"><a href="/explore">Occasions</a><a href="/my-experiences">My Wishes</a><a href="/my-reminders">Smart Reminders</a>
+<% if (user) { %><a href="/dashboard">Dashboard</a><% if (user.role === 'admin') { %><a href="/admin">Admin</a><% } %><form method="post" action="/logout" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken || '' %>"><button class="linklike">Log out</button></form>
+<% } else { %><a href="/login">Log in</a><a class="btn small" href="/register">Sign up</a><% } %></nav></header>
+<main id="main">

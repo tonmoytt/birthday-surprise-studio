@@ -1,0 +1,23 @@
+<%- include('_head',{themeColor:'#eef8ff', fonts:'family=Baloo+2:wght@500;700&family=Nunito:wght@400;600;700'}) %>
+<% if (locked) { %><%- include('_lock',{lockEmoji:'👶'}) %><% } else { %>
+<% var nm = c.baby_name || 'Baby'; %>
+<div class="sky" aria-hidden="true"><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i><div class="twinkle"></div></div>
+<div class="gate"><div><div class="mobile" aria-hidden="true"><span>🌙</span><span>⭐</span><span>☁️</span></div><p class="eyebrow">A LITTLE MIRACLE · নতুন অতিথি</p><h1>Welcome,<br>little one</h1><p class="to">for <b><%= s.recipient %></b></p><button class="gate-btn">Meet the baby 💙</button></div></div>
+<main class="deck" id="deck"><div class="step-dots"></div>
+<section class="step"><p class="eyebrow">HELLO WORLD</p><div class="blocks" id="blocks" data-name="<%= nm %>" aria-label="<%= nm %>"></div><p class="det"><span id="bd" data-d="<%= c.birth_date || '' %>"></span><% if (c.details) { %> · <%= c.details %><% } %></p><p class="pre intro"><%= c.intro || 'Welcome to the world, little one. You are so loved already.' %></p><button class="nx" data-next>Next 👣</button></section>
+<section class="step"><div class="prints" id="prints" aria-hidden="true"></div><h2>For the parents <span class="bn">বাবা-মায়ের জন্য</span></h2><div class="note"><p class="pre"><%= c.parents_message || 'Congratulations! May this little one fill your home with laughter, love and sleepy cuddles.' %></p><% if (s.sender) { %><p class="sig">— <%= s.sender %></p><% } %></div><button class="nx" data-next>Next ⭐</button></section>
+<section class="step"><h2>Dua &amp; blessings <span class="bn">দোয়া ও আশীর্বাদ</span></h2><div class="note stars"><p class="pre"><%= c.dua || 'May Allah make this child a joy to the parents, healthy, happy and blessed. Ameen.' %></p></div><button class="nx" data-next>Next ☁️</button></section>
+<% if (photos.length) { %><section class="step"><h2>Tiny moments <span class="bn">ছোট্ট মুহূর্ত</span></h2><div class="cloudpic g-wrap" id="gal"></div><button class="nx" data-next>Next 🧸</button></section><% } %>
+<section class="step"><div class="rock" aria-hidden="true">🌙</div><h1><%= nm %></h1><p class="pre intro"><%= c.final_message || 'Welcome to the family, little one. We love you already.' %></p><% if (video) { %><video controls playsinline preload="none" src="<%= video %>" class="vv"></video><% } %><button class="nx" id="again">💙 Shower with love</button><button class="nx ghost" data-restart>↺ Again</button></section></main>
+<%- include('_tail') %>
+<script>
+var PH=<%- scriptJson(photos) %>;var fx=BSS.fx(BSS.$('canvas.fx'));var toys=['⭐','☁️','🧸','💙','🍼'];
+function seg(s){return (window.Intl&&Intl.Segmenter)?Array.from(new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(s),function(x){return x.segment}):Array.from(s)}
+function blocks(){var b=BSS.$('#blocks');if(b.dataset.done)return;b.dataset.done=1;var cols=['#ffd6e0','#cfe8ff','#d9f2d0','#fff1b8','#e5d4ff'];seg(b.dataset.name).forEach(function(ch,i){var e=document.createElement('span');e.className='blk';e.style.setProperty('--c',cols[i%5]);e.style.animationDelay=(i*.25)+'s';e.textContent=ch===' '?'\u00a0':ch;b.appendChild(e)})}
+function walk(){var p=BSS.$('#prints');if(p.dataset.done)return;p.dataset.done=1;for(var i=0;i<8;i++){var e=document.createElement('span');e.textContent='👣';e.style.animationDelay=(i*.4)+'s';e.style.setProperty('--x',(i%2?16:-16)+'px');p.appendChild(e)}}
+var bd=BSS.$('#bd');if(bd&&bd.dataset.d)bd.textContent=BSS.fmtDate(bd.dataset.d);
+var st=BSS.stepper(BSS.$('#deck'),{onStep:function(i,el){if(el.querySelector('#blocks'))blocks();if(el.querySelector('#prints'))walk();if(el.querySelector('.rock'))fx.burst({n:40,emoji:toys,shape:'spark',s1:16,s2:28,up:6,max:8,g:.12,ttl:110})}});
+BSS.start({audio:<%- scriptJson(audio) %>,onOpen:function(){fx.rain({chars:['⭐','☁️','✨'],rate:.03,v1:.3,v2:.9,s1:14,s2:24,sway:.3});st.show(0)}});st.show(0);BSS.gallery(BSS.$('#gal'),PH,{auto:4500});
+BSS.$('#again').addEventListener('click',function(){fx.burst({n:50,emoji:toys,shape:'spark',s1:16,s2:30,up:7,y:innerHeight,max:10,g:.14,ttl:130})});
+</script></body></html>
+<% } %>

@@ -1,0 +1,21 @@
+<%
+var ICON={'new-job':'💼','graduation':'🎓','success':'🏆','business-promotion':'🚀'}[variant]||'🏆'; var cheers=(c.wishes||[]).filter(Boolean); var ach=c.achievement||'Something wonderful';
+%><%- include('_head',{themeColor:'#0b1020', fonts:'family=Montserrat:wght@600;800&family=Oswald:wght@500;700'}) %>
+<% if (locked) { %><%- include('_lock',{lockEmoji:ICON}) %><% } else { %>
+<div class="spot" aria-hidden="true"></div>
+<div class="gate"><div><div class="coin" aria-hidden="true"><%= ICON %></div><p class="eyebrow">NEW MESSAGE FOR <%= s.recipient.toUpperCase() %></p><h1>You did it!</h1><button class="gate-btn">Reveal the news 🎉</button></div></div>
+<main class="deck" id="deck"><div class="step-dots"></div>
+<section class="step"><div class="banner" id="banner"><span class="ico"><%= ICON %></span><div><small>ACHIEVEMENT UNLOCKED · অভিনন্দন</small><b id="achText" data-t="<%= ach %>"></b></div></div><div class="xp" aria-hidden="true"><i id="xp"></i></div><p class="lvl" id="lvl">XP 0%</p><p class="pre intro"><%= c.intro || 'All that hard work, patience and belief paid off. We are so proud of you.' %></p><button class="nx" data-next>Keep going ›</button></section>
+<% if (cheers.length) { %><section class="step"><h2>Cheers for <%= s.recipient %> <span class="bn">অভিনন্দন বার্তা</span></h2><div class="trophies"><% cheers.forEach(function(t,i){ %><div class="tcard" style="--d:<%= i*.35 %>s"><span><%= ['🥇','🥈','🥉','⭐','🎖️'][i%5] %></span><p class="pre"><%= t %></p></div><% }) %></div><button class="nx" data-next>Next ›</button></section><% } %>
+<% if (c.message) { %><section class="step"><div class="msgcard"><p class="pre"><%= c.message %></p><% if (s.sender) { %><p class="sig">— <%= s.sender %></p><% } %></div><button class="nx" data-next>Next ›</button></section><% } %>
+<% if (photos.length) { %><section class="step"><h2>The journey <span class="bn">যাত্রাপথ</span></h2><div class="medal g-wrap" id="gal"></div><button class="nx" data-next>Next ›</button></section><% } %>
+<section class="step"><div class="coin big" aria-hidden="true"><%= ICON %></div><h1>Congratulations!</h1><p class="pre intro"><%= c.final_message || 'This is just the beginning. The best is yet to come.' %></p><% if (video) { %><video controls playsinline preload="none" src="<%= video %>" class="vv"></video><% } %><button class="nx" id="again">🎊 Confetti!</button><button class="nx ghost" data-restart>↺ Again</button></section></main>
+<%- include('_tail') %>
+<script>
+var PH=<%- scriptJson(photos) %>;var fx=BSS.fx(BSS.$('canvas.fx'));var gold=['#f5b700','#ffd54a','#ffffff','#38bdf8','#f472b6'];
+function level(){var t=BSS.$('#achText'),bar=BSS.$('#xp'),l=BSS.$('#lvl'),p=0;if(t.dataset.run)return;t.dataset.run=1;BSS.type(t,t.dataset.t,35);var iv=setInterval(function(){p=Math.min(100,p+(BSS.reduced?100:4));bar.style.width=p+'%';l.textContent=p<100?('XP '+p+'%'):'LEVEL UP! ⭐';if(p>=100){clearInterval(iv);fx.burst({n:80,colors:gold,min:4,max:11,up:8,y:innerHeight*.9,g:.2,ttl:120})}},60)}
+var st=BSS.stepper(BSS.$('#deck'),{onStep:function(i,el){if(el.querySelector('#banner'))level();if(el.querySelector('#again'))fx.burst({n:70,colors:gold,min:4,max:11,up:8,y:innerHeight*.9,g:.2,ttl:120})}});
+BSS.start({audio:<%- scriptJson(audio) %>,onOpen:function(){st.show(0)}});BSS.gallery(BSS.$('#gal'),PH,{auto:4500});
+BSS.$('#again').addEventListener('click',function(){fx.fireworks(6,gold);fx.burst({n:90,colors:gold,min:4,max:12,up:9,y:innerHeight,g:.22,ttl:130})});
+</script></body></html>
+<% } %>

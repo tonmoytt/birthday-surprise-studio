@@ -1,0 +1,7 @@
+<%- include('../partials/head',{title:'Users'}) %><%- include('_nav') %>
+<section class="page-head"><p class="eyebrow">ACCOUNTS</p><h1>Users &amp; roles</h1><p class="muted">Admins can open this admin area. Roles are stored in the database and re-checked on every request.</p></section>
+<% if (flash.ok) { %><p class="ok center"><%= flash.ok %></p><% } %><% if (flash.err) { %><p class="error"><%= flash.err %></p><% } %>
+<section class="block"><div class="table-wrap"><table class="tbl"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Wishes</th><th>Joined</th><th></th></tr></thead><tbody>
+<% profiles.forEach(function(p){ %><tr><td><%= p.display_name || '—' %></td><td><%= p.email || '—' %></td><td><span class="chip <%= p.role==='admin' ? 'on' : '' %>"><%= p.role %></span></td><td><%= p.wishes %></td><td><%= new Date(p.created_at).toLocaleDateString('en-GB') %></td>
+<td class="act"><% if (p.id !== me) { %><form method="post" action="/admin/users/<%= p.id %>/role" class="inline" onsubmit="return confirm('Change this user\'s role?')"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="role" value="<%= p.role==='admin' ? 'user' : 'admin' %>"><button class="btn small ghost"><%= p.role==='admin' ? 'Make normal user' : 'Make admin' %></button></form><% } else { %><span class="muted">you</span><% } %></td></tr><% }) %>
+<% if (!profiles.length) { %><tr><td colspan="6" class="muted">No accounts yet.</td></tr><% } %></tbody></table></div></section></main></body></html>

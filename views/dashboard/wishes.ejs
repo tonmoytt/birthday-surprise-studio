@@ -1,0 +1,11 @@
+<%- include('../partials/head',{title:'My wishes'}) %><%- include('../partials/header') %>
+<section class="page-head"><p class="eyebrow">MY EXPERIENCES</p><h1>My wishes <span class="bn">আমার শুভেচ্ছা</span></h1>
+<% if (guest) { %><p class="lead">These wishes were made on this device. <a href="/login?next=/my-experiences" style="color:var(--deep)">Log in</a> to keep them on every device.</p><% } %><% if (flash) { %><p class="ok" role="status"><%= flash %></p><% } %></section>
+<section class="block"><% if (!total) { %><p class="muted">Nothing yet.</p><a class="btn" href="/explore">Create your first surprise</a><% } %>
+<% groups.forEach(function(g){ %><h2><%= g.en %> <span class="bn"><%= g.bn %></span></h2><div class="wish-list"><% g.items.forEach(function(w){ %>
+<article class="wish"><div><h3>For <%= w.recipient %></h3><p class="muted"><%= w.label %> · <%= new Date(w.created_at).toLocaleDateString('en-GB') %><% if (w.unlock_code) { %> · 🔒 locked<% } %></p>
+<p class="linkbox"><input readonly value="<%= w.url %>" aria-label="Share link" onfocus="this.select()"></p></div>
+<div class="wish-actions"><a class="btn small" href="/s/<%= w.slug %>">Open</a><a class="btn small ghost" href="/edit/<%= w.slug %>">Edit</a>
+<button class="btn small ghost" type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText('<%= w.url %>');this.textContent='Copied ✓'">Copy link</button>
+<form method="post" action="/wishes/<%= w.slug %>/delete" onsubmit="return confirm('Delete this wish and its media?')"><input type="hidden" name="_csrf" value="<%= csrfToken || '' %>"><button class="btn small ghost danger">Delete</button></form></div></article><% }) %></div><% }) %></section>
+<%- include('../partials/footer') %>

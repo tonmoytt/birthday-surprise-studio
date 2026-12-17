@@ -1,0 +1,5 @@
+</main>
+<footer class="footer"><div class="foot-grid"><div><a class="brand" href="/"><span class="brand-mark">🎁</span><span>Surprise <b>Studio</b></span></a><p class="muted">Personal wishes &amp; interactive surprises for every occasion.<br><span class="bn">প্রতিটি উপলক্ষের জন্য ব্যক্তিগত শুভেচ্ছা ও সারপ্রাইজ।</span></p></div>
+<div><h4>Explore</h4><a href="/explore">All occasions</a><a href="/my-experiences">My wishes</a><a href="/my-reminders">Smart reminders</a></div>
+<div><h4>Account</h4><% if (user) { %><a href="/dashboard">Dashboard</a><a href="/settings">Settings</a><% } else { %><a href="/login">Log in</a><a href="/register">Sign up</a><% } %><a href="/privacy">Privacy</a></div></div>
+<p class="tiny center">© <%= new Date().getFullYear() %> Birthday Surprise Studio · Wishes you create may be reviewed by the site admin for support and abuse prevention.</p></footer><script>if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})});</script></body></html>

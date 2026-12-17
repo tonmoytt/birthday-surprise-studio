@@ -1,0 +1,7 @@
+<%- include('../partials/head',{title:'Log in'}) %><%- include('../partials/header') %>
+<section class="auth-card"><h1>Welcome back</h1><p class="bn lead-bn">আবার স্বাগতম</p>
+<% if (notice) { %><p class="ok" role="status"><%= notice %></p><% } %><% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
+<a class="btn google" href="/auth/google<%= next ? '?next='+encodeURIComponent(next) : '' %>"><span>G</span> Continue with Google</a><div class="or"><span>or</span></div>
+<form method="post" action="/login"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="next" value="<%= next %>">
+<label>Email or admin username<input name="email" type="text" required autocomplete="username" placeholder="Email address or admin"></label><label>Password<input name="password" type="password" required autocomplete="current-password"></label><button class="btn full">Log in</button></form>
+<p class="tiny center">New here? <a href="/register">Create an account</a></p><p class="tiny center"><a href="/forgot">Forgot password?</a></p></section><%- include('../partials/footer') %>

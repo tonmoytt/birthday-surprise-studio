@@ -1,0 +1,20 @@
+<%- include('../partials/head',{title:''}) %><%- include('../partials/header') %>
+<% if (typeof setupNeeded !== "undefined" && setupNeeded) { %><p class="error center" role="alert" style="margin:0;border-radius:0">The occasion catalogue is not set up yet. Site owner: run the SQL files in <code>supabase/migrations</code> (see SETUP.md).</p><% } %>
+<section class="hero2"><div class="hero2-copy"><p class="eyebrow">A LITTLE MAGIC, MADE PERSONAL</p>
+<h1>Every occasion,<br><span>its own surprise.</span></h1><p class="bn lead-bn">প্রতিটি উপলক্ষের জন্য আলাদা, ব্যক্তিগত সারপ্রাইজ।</p>
+<p class="lead">Pick an occasion, add your words and photos, and share one private link. Birthdays, Eid, anniversaries and more — each with its own look, animation and story.</p>
+<div class="cta-row"><a class="btn" href="/explore">Create a surprise</a><a class="btn ghost" href="/my-reminders">Set a reminder</a></div></div>
+<div class="hero2-art" aria-hidden="true"><span class="float f1">🎈</span><span class="float f2">🌙</span><span class="float f3">💍</span><span class="float f4">🎆</span><span class="float f5">👶</span><span class="float f6">💌</span></div></section>
+<section class="block"><div class="block-head"><h2>Popular occasions <span class="bn">জনপ্রিয় উপলক্ষ</span></h2><a href="/explore">See all →</a></div>
+<div class="grid cats"><% categories.slice(0,4).forEach(function(c){ %><a class="cat-card big" style="--accent:<%= c.accent %>" href="<%= c.href %>"><span class="cat-emoji"><%= c.icon %></span><h3><%= c.en %></h3><p class="bn"><%= c.bn %></p><p class="muted"><%= c.desc %></p><span class="go">Explore →</span></a><% }) %></div></section>
+<section class="block"><div class="block-head"><h2>More ways to wish <span class="bn">আরও শুভেচ্ছা</span></h2></div>
+<div class="grid cats small"><% categories.slice(4).forEach(function(c){ %><a class="cat-card" style="--accent:<%= c.accent %>" href="<%= c.href %>"><span class="cat-emoji"><%= c.icon %></span><div><h3><%= c.en %></h3><p class="bn"><%= c.bn %></p></div></a><% }) %></div></section>
+<% if (recent.length) { %><section class="block"><div class="block-head"><h2>Recently added designs <span class="bn">নতুন ডিজাইন</span></h2></div>
+<div class="rail"><% recent.forEach(function(t){ %><a class="tpl-card" style="--accent:<%= t.accent %>" href="<%= t.href %>"><span class="cat-emoji"><%= t.icon %></span><h3><%= t.en %></h3><p class="bn"><%= t.bn %></p></a><% }) %></div></section><% } %>
+<section class="block steps"><h2>How it works <span class="bn">কীভাবে কাজ করে</span></h2><ol class="steps-list">
+<li><b>1</b><h3>Pick an occasion</h3><p>Choose a category and a style that fits.</p></li><li><b>2</b><h3>Add your words</h3><p>Names, messages, photos, music and video.</p></li><li><b>3</b><h3>Preview it</h3><p>See the full experience before you share.</p></li><li><b>4</b><h3>Share the link</h3><p>One private link, optionally locked with a code.</p></li></ol></section>
+<section class="block why"><h2>Why Surprise Studio? <span class="bn">কেন আমরা?</span></h2><div class="grid three">
+<div class="why-card"><h3>Truly different per occasion</h3><p>Eid feels like Eid, an anniversary feels like an anniversary — not one template in new colours.</p></div>
+<div class="why-card"><h3>Made for phones</h3><p>Fast, light animations that run smoothly on everyday Android phones.</p></div>
+<div class="why-card"><h3>Never forget a date</h3><p>Smart Reminders notify you, email you and add the date to your calendar.</p></div></div></section>
+<%- include('../partials/footer') %>

@@ -1,0 +1,7 @@
+<%- include('../partials/head',{title:title}) %><%- include('../partials/header') %>
+<section class="page-head" style="--accent:<%= typeof accent!=='undefined'?accent:'#ef8eae' %>"><% if (crumbs && crumbs.length) { %><nav class="crumbs" aria-label="Breadcrumb"><% crumbs.forEach(function(c){ %><a href="<%= c.href %>"><%= c.t %></a><span>›</span><% }) %></nav><% } %>
+<h1><% if (typeof icon!=='undefined' && icon) { %><span class="cat-emoji"><%= icon %></span> <% } %><%= title %></h1><p class="bn lead-bn"><%= bn %></p><% if (typeof lead!=='undefined' && lead) { %><p class="lead"><%= lead %></p><% } %></section>
+<section class="block"><% if (typeof heading!=='undefined') { %><h2><%= heading %> <span class="bn"><%= headingBn %></span></h2><% } %>
+<% if (!items.length) { %><p class="muted"><%= typeof empty!=='undefined' ? empty : 'Nothing here yet.' %></p><% } %>
+<div class="grid cats small"><% items.forEach(function(c){ %><a class="cat-card" style="--accent:<%= c.accent %>" href="<%= c.href %>"><span class="cat-emoji"><%= c.icon %></span><div><h3><%= c.en %></h3><p class="bn"><%= c.bn %></p><% if (c.desc && !c.cta) { %><p class="muted"><%= c.desc %></p><% } %></div><% if (c.cta) { %><span class="go"><%= c.cta %> →</span><% } %></a><% }) %></div></section>
+<%- include('../partials/footer') %>

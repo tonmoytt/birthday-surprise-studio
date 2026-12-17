@@ -1,0 +1,19 @@
+<%- include('../partials/head',{title:'Admin'}) %><%- include('_nav') %>
+<section class="page-head"><p class="eyebrow">ADMIN DASHBOARD</p><h1>Surprise dashboard</h1><p class="muted">Everything created on the platform, in one place.</p></section>
+<% if (setup) { %><p class="error" role="alert">Some platform tables are missing. Run the SQL files in <code>supabase/migrations</code> (001 then 002). The classic birthdays below still work.</p><% } %>
+<% if (flash.ok) { %><p class="ok center" role="status"><%= flash.ok %></p><% } %>
+<section class="block"><div class="grid three stats"><div class="stat"><b><%= total %></b><span>Total wishes</span></div><div class="stat"><b><%= tplActive %> / <%= tplTotal %></b><span>Templates active / total</span></div><div class="stat"><b><%= users %></b><span>Accounts</span></div></div>
+<div class="cta-row"><a class="btn" href="/admin/new">＋ Classic birthday</a><a class="btn ghost" href="/explore">Create via public flow</a><a class="btn ghost" href="/admin/templates">Manage templates</a><a class="btn ghost" href="/admin/categories">Manage categories</a></div></section>
+<section class="block"><h2>Wishes by occasion <span class="bn">ক্যাটাগরি অনুযায়ী</span></h2><% if (!perCat.length) { %><p class="muted">No wishes yet.</p><% } %><p class="chips"><% perCat.forEach(function(c){ %><span class="chip on"><%= c[0] %> · <%= c[1] %></span><% }) %></p></section>
+<section class="block"><h2>Recent activity <span class="bn">সাম্প্রতিক কার্যক্রম</span></h2><ul class="plain"><% activity.forEach(function(a){ %><li><b><%= a.text %></b> <span class="muted">· <%= a.by %> · <%= new Date(a.at).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}) %></span></li><% }) %><% if (!activity.length) { %><li class="muted">Nothing yet.</li><% } %></ul></section>
+<section class="block"><h2>All wishes <span class="bn">সব শুভেচ্ছা</span> <span class="muted">(<%= total %>)</span></h2>
+<% if (flash.err) { %><p class="error" role="alert"><%= flash.err %></p><% } %>
+<div class="table-wrap"><table class="tbl"><thead><tr><th>For</th><th>Occasion</th><th>Created by / device</th><th>Secret code</th><th>Created</th><th>Link</th><th></th></tr></thead><tbody>
+<% wishes.forEach(function(w){ %><tr><td><b><%= w.icon %> <%= w.recipient %></b></td><td><%= w.occasion %></td><td><%= w.creator %></td><td><%= w.code ? w.code : '—' %></td><td><%= new Date(w.created).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}) %></td>
+<td class="url-cell"><a href="<%= w.url %>" target="_blank" rel="noopener"><%= w.url.replace(/^https?:\/\//,'') %></a></td>
+<td class="act"><button type="button" class="btn small ghost" data-copy="<%= w.url %>">Copy</button><a class="btn small ghost" href="<%= w.url %>" target="_blank" rel="noopener">Open</a>
+<% if (w.kind==='legacy') { %><a class="btn small ghost" href="/admin/<%= w.id %>/edit">Edit</a><form method="post" action="/admin/<%= w.id %>/delete" class="inline" onsubmit="return confirm('Delete this wish and its media?')"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn small danger">Delete</button></form>
+<% } else { %><form method="post" action="/admin/wishes/<%= w.id %>/delete" class="inline" onsubmit="return confirm('Delete this wish and its media?')"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn small danger">Delete</button></form><% } %></td></tr><% }) %>
+<% if (!wishes.length) { %><tr><td colspan="7" class="muted">No wishes yet.</td></tr><% } %></tbody></table></div></section>
+<script>document.addEventListener('click',function(e){var b=e.target.closest('[data-copy]');if(!b)return;var t=b.dataset.copy;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='Copied ✓'}).catch(function(){prompt('Copy this link:',t)})})</script>
+</main></body></html>
